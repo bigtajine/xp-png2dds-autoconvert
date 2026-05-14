@@ -506,58 +506,60 @@ def main() -> int:
         if len(rels) > 50:
             print(f"  ... and {len(rels) - 50} more", flush=True)
 
-    objs = iter_objs(root)
-    if not args.skip_obj:
-        print(f"Scanning {len(objs)} OBJ file(s) ({jobs} job(s)) ...", flush=True)
-        obj_changed = 0
-        obj_lines = 0
-        if jobs == 1:
-            for obj in objs:
-                raw = obj.read_text(encoding="utf-8", errors="replace")
-                new, n = patch_obj_text(
-                    raw, skip_tangent_normal_pngs=skip_tangent_normal_pngs
-                )
-                if n == 0 and new == raw:
-                    continue
-                obj_lines += n
-                rel = obj.relative_to(root)
-                if args.dry_run:
-                    print(f"  would patch {rel} ({n} texture line(s))", flush=True)
-                    obj_changed += 1
-                    continue
-                if new != raw:
-                    obj.write_text(new, encoding="utf-8", newline="")
-                    print(f"  patched {rel} ({n} texture line(s))", flush=True)
-                    obj_changed += 1
-        else:
-            root_s = str(root)
-            work = [
-                (str(o.resolve()), root_s, args.dry_run, skip_tangent_normal_pngs)
-                for o in objs
-            ]
-            with ProcessPoolExecutor(max_workers=jobs) as ex:
-                futures = [ex.submit(_worker_patch_obj, w) for w in work]
-                for fut in as_completed(futures):
-                    rel, n, err = fut.result()
-                    if err:
-                        print(f"  FAIL {rel}: {err}", file=sys.stderr, flush=True)
-                        continue
-                    if n == 0:
-                        continue
-                    obj_lines += n
-                    obj_changed += 1
-                    if args.dry_run:
-                        print(f"  would patch {rel} ({n} texture line(s))", flush=True)
-                    else:
-                        print(f"  patched {rel} ({n} texture line(s))", flush=True)
-        print(
-            f"OBJ summary: {obj_changed} file(s), {obj_lines} texture row pair(s).",
-            flush=True,
-        )
-        if args.dry_run and obj_changed:
-            print("(dry-run: no OBJ files written)")
-    else:
-        print("Skipping OBJ updates (--skip-obj).")
+    # objs = iter_objs(root)
+    # if not args.skip_obj:
+    #     print(f"Scanning {len(objs)} OBJ file(s) ({jobs} job(s)) ...", flush=True)
+    #     obj_changed = 0
+    #     obj_lines = 0
+    #     if jobs == 1:
+    #         for obj in objs:
+    #             raw = obj.read_text(encoding="utf-8", errors="replace")
+    #             new, n = patch_obj_text(
+    #                 raw, skip_tangent_normal_pngs=skip_tangent_normal_pngs
+    #             )
+    #             if n == 0 and new == raw:
+    #                 continue
+    #             obj_lines += n
+    #             rel = obj.relative_to(root)
+    #             if args.dry_run:
+    #                 print(f"  would patch {rel} ({n} texture line(s))", flush=True)
+    #                 obj_changed += 1
+    #                 continue
+    #             if new != raw:
+    #                 obj.write_text(new, encoding="utf-8", newline="")
+    #                 print(f"  patched {rel} ({n} texture line(s))", flush=True)
+    #                 obj_changed += 1
+    #     else:
+    #         root_s = str(root)
+    #         work = [
+    #             (str(o.resolve()), root_s, args.dry_run, skip_tangent_normal_pngs)
+    #             for o in objs
+    #         ]
+    #         with ProcessPoolExecutor(max_workers=jobs) as ex:
+    #             futures = [ex.submit(_worker_patch_obj, w) for w in work]
+    #             for fut in as_completed(futures):
+    #                 rel, n, err = fut.result()
+    #                 if err:
+    #                     print(f"  FAIL {rel}: {err}", file=sys.stderr, flush=True)
+    #                     continue
+    #                 if n == 0:
+    #                     continue
+    #                 obj_lines += n
+    #                 obj_changed += 1
+    #                 if args.dry_run:
+    #                     print(f"  would patch {rel} ({n} texture line(s))", flush=True)
+    #                 else:
+    #                     print(f"  patched {rel} ({n} texture line(s))", flush=True)
+    #     print(
+    #         f"OBJ summary: {obj_changed} file(s), {obj_lines} texture row pair(s).",
+    #         flush=True,
+    #     )
+    #     if args.dry_run and obj_changed:
+    #         print("(dry-run: no OBJ files written)")
+    # else:
+    #     print("Skipping OBJ updates (--skip-obj).")
+
+    print("Skipping OBJ updates (commented out; X-Plane auto-selects textures).", flush=True)
 
     return 0
 
